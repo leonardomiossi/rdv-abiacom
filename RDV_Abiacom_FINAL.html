@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulário RDV — Abiacom</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── CORES ABIACOM ──────────────────────────────── */
+:root {
+  --green:      #036E52;
+  --green-dark: #024D3A;
+  --green-med:  #025940;
+  --green-light:#E6F5F0;
+  --green-pale: #F0FAF7;
+  --yellow:     #EACC35;
+  --yellow-bg:  #FDF9E3;
+  --yellow-dark:#7A6200;
+  --white:      #FFFFFF;
+  --gray-text:  #3D5248;
+  --gray-muted: #6B8C7E;
+  --gray-border:#B8D4CB;
+  --gray-bg:    #F2F8F5;
+  --red:        #C0392B;
+  --red-bg:     #FDF0EE;
+}
+
+body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--gray-bg); color: var(--gray-text); min-height: 100vh; }
+.page { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+
+/* ── TOPBAR COM LOGO ── */
+.topbar { background: var(--green); border-radius: 12px 12px 0 0; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; }
+.topbar img { height: 44px; }
+.topbar-title { color: rgba(255,255,255,.7); font-size: 12px; text-align: right; line-height: 1.4; }
+.topbar-title strong { color: #fff; font-size: 14px; display: block; }
+
+/* ── TABS ── */
+.tabs { display: flex; gap: 3px; background: var(--green-dark); padding: 0 32px; }
+.tab { padding: 10px 18px; background: transparent; color: rgba(255,255,255,.55); font-weight: 600; font-size: 12px; border: none; cursor: pointer; transition: all .2s; border-bottom: 3px solid transparent; }
+.tab.active { color: var(--yellow); border-bottom-color: var(--yellow); background: rgba(255,255,255,.05); }
+.tab:hover:not(.active) { color: rgba(255,255,255,.8); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── CARD ── */
+.card { background: #fff; border-radius: 0 0 12px 12px; box-shadow: 0 4px 20px rgba(3,110,82,.12); overflow: hidden; }
+
+/* ── FORM HEADER ── */
+.fh { background: var(--green-med); padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; }
+.fh-left h2 { color: #fff; font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+.fh-left p { color: rgba(255,255,255,.65); font-size: 11px; }
+.fh-badge { background: var(--yellow); color: var(--green-dark); font-size: 10px; font-weight: 800; letter-spacing: .8px; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+
+/* ── FORM BODY ── */
+.fb { padding: 28px 32px; }
+.sec { font-size: 11px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 1px; margin: 24px 0 14px; padding-bottom: 5px; border-bottom: 2px solid var(--green-light); display: flex; align-items: center; gap: 7px; }
+.sec:first-child { margin-top: 0; }
+.sec::before { content:''; display:inline-block; width:4px; height:14px; background:var(--green); border-radius:2px; }
+
+.grid { display: grid; gap: 14px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 11px; font-weight: 700; color: var(--gray-muted); text-transform: uppercase; letter-spacing: .4px; }
+.field label .req { color: var(--red); }
+.field input, .field select, .field textarea {
+  border: 1.5px solid var(--gray-border); border-radius: 7px;
+  padding: 9px 12px; font-size: 13px; color: var(--gray-text);
+  background: var(--gray-bg); font-family: inherit; transition: all .2s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none; border-color: var(--green); background: #fff;
+  box-shadow: 0 0 0 3px rgba(3,110,82,.08);
+}
+.field input.error, .field select.error, .field textarea.error { border-color: var(--red); background: var(--red-bg); }
+.field textarea { resize: vertical; min-height: 72px; }
+.hint { font-size: 10px; color: var(--gray-muted); }
+.ferr { font-size: 10px; color: var(--red); display: none; }
+.ferr.show { display: block; }
+
+/* ── TOTAL INPUT ── */
+.input-hl {
+  background: var(--green-light) !important; border-color: var(--green) !important;
+  font-weight: 800; font-size: 16px !important; color: var(--green) !important;
+}
+
+/* ── ALÇADA BOX ── */
+.alcada-live { border-radius: 8px; padding: 14px 18px; margin: 14px 0; border: 1.5px solid var(--gray-border); transition: all .3s; }
+.al-n0 { background: var(--gray-bg); border-color: var(--gray-border); }
+.al-n1 { background: var(--green-light); border-color: var(--green); }
+.al-n2 { background: var(--yellow-bg); border-color: var(--yellow); }
+.al-n3 { background: var(--red-bg); border-color: var(--red); }
+.alcada-live .alt { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; color: var(--gray-muted); margin-bottom: 4px; }
+.alcada-live .alv { font-size: 13px; font-weight: 700; color: var(--gray-text); }
+.alcada-live .als { font-size: 11px; color: var(--gray-muted); margin-top: 3px; }
+
+/* ── INFO/WARN BOXES ── */
+.warn-box { background: var(--yellow-bg); border-left: 4px solid var(--yellow); border-radius: 0 7px 7px 0; padding: 10px 14px; margin: 10px 0; font-size: 12px; color: var(--yellow-dark); }
+.no-reimb { background: var(--yellow-bg); border-radius: 8px; padding: 12px 16px; margin: 14px 0; font-size: 12px; color: var(--yellow-dark); line-height: 1.6; }
+
+/* ── BUTTONS ── */
+.btn-row { display: flex; gap: 10px; margin-top: 22px; }
+.btn { padding: 11px 20px; font-size: 13px; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; transition: all .18s; display: flex; align-items: center; gap: 7px; }
+.btn-p { background: var(--green); color: #fff; flex: 1; justify-content: center; }
+.btn-p:hover { background: var(--green-dark); }
+.btn-p:disabled { background: var(--gray-border); cursor: not-allowed; }
+.btn-pr { background: var(--green-dark); color: #fff; }
+.btn-pr:hover { opacity: .88; }
+.btn-cl { background: var(--gray-bg); color: var(--gray-muted); border: 1.5px solid var(--gray-border); }
+.btn-cl:hover { background: var(--green-light); color: var(--green); border-color: var(--green); }
+
+/* ── TOAST ── */
+.toast { position: fixed; bottom: 28px; right: 28px; padding: 14px 22px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #fff; z-index: 9999; transform: translateY(80px); opacity: 0; transition: all .35s; pointer-events: none; max-width: 320px; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.t-ok   { background: var(--green); }
+.t-err  { background: var(--red); }
+.t-load { background: var(--green-dark); }
+
+/* ── SUCCESS SCREEN ── */
+.ok-screen { display: none; text-align: center; padding: 52px 32px; }
+.ok-screen.show { display: block; }
+.ok-icon { font-size: 52px; margin-bottom: 14px; }
+.ok-id { display: inline-block; background: var(--green-light); color: var(--green); font-size: 22px; font-weight: 800; padding: 8px 28px; border-radius: 8px; margin: 10px 0; border: 2px solid var(--green); }
+.ok-screen h2 { font-size: 22px; color: var(--green-dark); margin-bottom: 8px; }
+.ok-screen p { font-size: 13px; color: var(--gray-muted); margin-bottom: 24px; line-height: 1.6; }
+
+/* ── LIMITES TABLE ── */
+.ref-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+.ref-table th { background: var(--green); color: #fff; padding: 9px 14px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .4px; }
+.ref-table th:first-child { border-radius: 6px 0 0 0; }
+.ref-table th:last-child { border-radius: 0 6px 0 0; }
+.ref-table td { padding: 9px 14px; border-bottom: 1px solid var(--green-light); }
+.ref-table tr:nth-child(even) td { background: var(--green-pale); }
+.ref-table tr:hover td { background: var(--green-light); }
+
+/* ── PRINT ── */
+@media print {
+  body { background: #fff; }
+  .topbar, .tabs, .btn-row, .toast { display: none !important; }
+  .card { box-shadow: none; border: 1px solid #ccc; border-radius: 8px; }
+  @page { margin: 1.5cm; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 580px) {
+  .g2, .g3 { grid-template-columns: 1fr; }
+  .fb, .fh { padding: 20px 16px; }
+  .topbar { padding: 14px 16px; }
+  .btn-row { flex-direction: column; }
+  .tabs { padding: 0 16px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- TOPBAR com logo -->
+  <div class="topbar">
+    <img src="data:image/jpeg;base64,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fpCpHar0WNERaCHEO+V968OGsVshm21zUpP3pvc1rWhu7um3UqNWuHGYhtwVpcnW8SwP7Q9B369F0ycP8xVkZM7J1Y67mFwn8QhuwPbdU2RWVl3Nv7MzWR05byFSHwKEIlisl0w52ghnMPn926kn4NpWLDI8NXoOPjf+4MjW+yzbv9qgMOjMs+pNbjzVZ8TATzMlPVQt1ixFI4NsP37Eh3dVS3LU8n2PWUO/xReUtGCHAMhx8dezH4h8Z7CGjv7ivOyrpGZ9qyGwRyNgZG+I7dHA/KH0lUm23Za3lbPIB7uZcfGl6/jHde/VV5C29Tj+QtufG3jasx5Snj4a72H1Ysa3cj39CujW2J0/DottCjarPyNRwe/lb7Tg879/mVWutWXbc08h26Ddy4GWUkkyOJPfqnKWpZ8HFrl7nBERTNYEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAFMtEa6k0vjX1YMYyd75OZ0hkA3bt8nblKhqI1uXarp0y5oPZliWeJz5KAow4VkNfw5GECwCd3ee/J0+hY/G67dTfQcMbz+pucetjbn3bt+r0ULRU5UXnnXt783oTW9xAtWsrWuGi1scHaLxd9+v63L/kudvXNG25li1p4yXGPDhMLmw2B6Dl5FB0TlQ99v/N+yLLh4ryQxCGHBRtjdIXyg2Aefcdt+RYjUus8dmWwP/k8YLMPaX1zmHfftyBQtE5UVlnXyWzl+y+xNdTa5gzUFZv4FMEsDY2+J61zA8m3lyjvsuOf10MkyF1fEirYjO/iOn8QH/l5QoYicqIvNue+77/BEwp6yrfgttPKYX158e/hSNs+EGb9ewad/tXug4hVonxWvwATehbyRT+udGtA225eTr9qgKJyoqs25dn+y+xZEfFnIsiMRxzSwnf8ApgHbe7fl7L7/ADtZL18z+oDweXl8Px+vb9blVbInKiX+IZP5vQsjIcUGWbde3HgPCngGwcbnMD093IvK/iMLIazIYb1iIsLZGNteGHE9iNmdPoUBROVFHn5D/wDX7L7E+h1/Qhx81GLTbmwvaQ0evfJ/+nVQORwdIXBvKCe2+64oqpJFm3Ist2U32+QREQshERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREB/9k=" alt="Abiacom">
+    <div class="topbar-title">
+      <strong>Sistema de RDV</strong>
+      Viagens, Deslocamentos e Reembolsos
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('sol',this)">📋 Solicitação de Viagem</button>
+    <button class="tab" onclick="switchTab('rdv',this)">🧾 Prestação de Contas (RDV)</button>
+    <button class="tab" onclick="switchTab('lim',this)">📊 Tabela de Limites</button>
+  </div>
+
+  <!-- ══════════════ TAB 1 — SOLICITAÇÃO ══════════════ -->
+  <div class="tab-panel active card" id="tab-sol">
+    <div class="fh">
+      <div class="fh-left">
+        <h2>Solicitação de Viagem ou Deslocamento</h2>
+        <p>Campos com * são obrigatórios · O total calcula a alçada de aprovação automaticamente</p>
+      </div>
+      <div class="fh-badge">GOVERNANÇA</div>
+    </div>
+    <div class="fb" id="body-sol">
+
+      <div class="sec">1. Identificação</div>
+      <div class="grid g3">
+        <div class="field">
+          <label>Nome completo <span class="req">*</span></label>
+          <input id="s_nome" type="text" placeholder="Nome do solicitante">
+          <span class="ferr" id="fe_s_nome">Campo obrigatório</span>
+        </div>
+        <div class="field">
+          <label>Cargo / Função <span class="req">*</span></label>
+          <select id="s_cargo" onchange="atualizarAlcada()">
+            <option value="">Selecione...</option>
+            <option>Presidente</option><option>Vice-Presidente</option>
+            <option>Diretoria</option><option>Coordenador(a)</option>
+            <option>Voluntário(a)</option><option>Parceiro / Representante</option>
+          </select>
+          <span class="ferr" id="fe_s_cargo">Campo obrigatório</span>
+        </div>
+        <div class="field">
+          <label>E-mail <span class="req">*</span></label>
+          <input id="s_email" type="email" placeholder="seu@email.com">
+          <span class="ferr" id="fe_s_email">E-mail inválido</span>
+        </div>
+      </div>
+
+      <div class="sec">2. Agenda</div>
+      <div class="grid g2">
+        <div class="field">
+          <label>Tipo de agenda <span class="req">*</span></label>
+          <select id="s_tipoAgenda">
+            <option value="">Selecione...</option>
+            <option>Viagem operacional / institucional</option>
+            <option>Evento próprio da associação</option>
+            <option>Evento de parceiro / terceiro</option>
+            <option>Agenda estratégica / representação</option>
+            <option>Reunião presencial</option>
+          </select>
+          <span class="ferr" id="fe_s_tipoAgenda">Campo obrigatório</span>
+        </div>
+        <div class="field">
+          <label>Centro de custo <span class="req">*</span></label>
+          <select id="s_centroCusto">
+            <option value="">Selecione...</option>
+            <option>Viagens gerais</option><option>Eventos próprios</option>
+            <option>Eventos parceiros</option><option>Operação / Administrativo</option>
+          </select>
+          <span class="ferr" id="fe_s_centroCusto">Campo obrigatório</span>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:14px">
+        <div class="field">
+          <label>Objetivo e resultado esperado <span class="req">*</span></label>
+          <textarea id="s_objetivo" placeholder="Descreva o propósito, com quem vai se reunir e o resultado esperado..."></textarea>
+          <span class="ferr" id="fe_s_objetivo">Campo obrigatório</span>
+        </div>
+      </div>
+
+      <div class="sec">3. Destino e Datas</div>
+      <div class="grid g3">
+        <div class="field">
+          <label>Destino <span class="req">*</span></label>
+          <input id="s_destino" type="text" placeholder="Ex: São Paulo/SP">
+          <span class="ferr" id="fe_s_destino">Campo obrigatório</span>
+        </div>
+        <div class="field">
+          <label>Data de ida <span class="req">*</span></label>
+          <input id="s_dataIda" type="date">
+          <span class="ferr" id="fe_s_dataIda">Campo obrigatório</span>
+        </div>
+        <div class="field">
+          <label>Data de volta</label>
+          <input id="s_dataVolta" type="date">
+        </div>
+      </div>
+
+      <div class="sec">4. Transporte e Hospedagem</div>
+      <div class="grid g2">
+        <div class="field">
+          <label>Meio de transporte <span class="req">*</span></label>
+          <select id="s_transporte">
+            <option value="">Selecione...</option>
+            <option>Aéreo (econômica)</option>
+            <option>Ônibus (executivo / semi-leito)</option>
+            <option>Carro próprio (R$ 1,20/km)</option>
+            <option>Aplicativo / Táxi</option>
+            <option>Outro</option>
+          </select>
+          <span class="ferr" id="fe_s_transporte">Campo obrigatório</span>
+        </div>
+        <div class="field">
+          <label>Necessita hospedagem?</label>
+          <select id="s_hospedagem">
+            <option value="Não">Não</option><option value="Sim">Sim</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="field">
+          <label>Quantidade de diárias</label>
+          <input id="s_diarias" type="number" min="0" value="0">
+        </div>
+        <div class="field">
+          <label>Necessita ajuda de custo?</label>
+          <select id="s_ajudaCusto">
+            <option value="Não">Não</option>
+            <option value="Sim — requer autorização do Presidente">Sim (requer autorização do Presidente)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sec">5. Estimativa de Custos</div>
+      <div class="warn-box">⚠️ Preencha a estimativa total — ela define automaticamente quem precisa aprovar esta solicitação.</div>
+      <div class="grid g3">
+        <div class="field">
+          <label>Deslocamento (R$) <span class="req">*</span></label>
+          <input id="s_desl" type="number" min="0" step="0.01" value="0" oninput="calcSol()">
+          <span class="ferr" id="fe_s_desl">Informe um valor</span>
+        </div>
+        <div class="field">
+          <label>Hospedagem (R$)</label>
+          <input id="s_hosp" type="number" min="0" step="0.01" value="0" oninput="calcSol()">
+        </div>
+        <div class="field">
+          <label>Alimentação (R$)</label>
+          <input id="s_alim" type="number" min="0" step="0.01" value="0" oninput="calcSol()">
+        </div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="field">
+          <label>Outras despesas (R$)</label>
+          <input id="s_outr" type="number" min="0" step="0.01" value="0" oninput="calcSol()">
+          <span class="hint">Somente se previamente justificadas</span>
+        </div>
+        <div class="field">
+          <label>TOTAL ESTIMADO (R$) <span class="req">*</span></label>
+          <input id="s_total" type="number" readonly class="input-hl" value="0">
+          <span class="hint">Calculado automaticamente</span>
+        </div>
+      </div>
+
+      <div class="alcada-live al-n0" id="alcadaBox">
+        <div class="alt">Alçada de aprovação</div>
+        <div class="alv" id="alcadaV">Preencha o total estimado para ver quem precisa aprovar</div>
+        <div class="als" id="alcadaS"></div>
+      </div>
+
+      <div class="sec">6. Observações</div>
+      <div class="field">
+        <textarea id="s_obs" placeholder="Restrições, convidados, exceção de teto (requer justificativa)..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-cl" onclick="limpar('sol')">🗑 Limpar</button>
+        <button class="btn btn-pr" onclick="window.print()">🖨 Imprimir</button>
+        <button class="btn btn-p" id="btnSol" onclick="enviarSol()">📤 Enviar Solicitação</button>
+      </div>
+      <p style="text-align:center;font-size:11px;color:var(--gray-muted);margin-top:10px">O Financeiro retorna em até 1 dia útil com confirmação e alçada de aprovação</p>
+    </div>
+    <div class="ok-screen" id="ok-sol">
+      <div class="ok-icon">✅</div>
+      <h2>Solicitação enviada!</h2>
+      <div class="ok-id" id="ok-sol-id">—</div>
+      <p>Registrada na planilha da Abiacom.<br>O Financeiro entrará em contato para confirmar a aprovação.</p>
+      <button class="btn btn-p" style="margin:0 auto;width:auto;padding:11px 32px" onclick="nova('sol')">Nova solicitação</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB 2 — RDV ══════════════ -->
+  <div class="tab-panel card" id="tab-rdv">
+    <div class="fh">
+      <div class="fh-left">
+        <h2>Relatório de Despesas de Viagem (RDV)</h2>
+        <p>Envie em até 5 dias úteis após a agenda · Inclua todos os comprovantes</p>
+      </div>
+      <div class="fh-badge">PRESTAÇÃO DE CONTAS</div>
+    </div>
+    <div class="fb" id="body-rdv">
+
+      <div class="sec">1. Referência</div>
+      <div class="grid g2">
+        <div class="field">
+          <label>ID da solicitação aprovada <span class="req">*</span></label>
+          <input id="r_id" type="text" placeholder="Ex: RDV-001">
+          <span class="hint">Informado no e-mail de aprovação do Financeiro</span>
+          <span class="ferr" id="fe_r_id">Campo obrigatório</span>
+        </div>
+        <div class="field">
+          <label>Nome do solicitante <span class="req">*</span></label>
+          <input id="r_nome" type="text" placeholder="Nome completo">
+          <span class="ferr" id="fe_r_nome">Campo obrigatório</span>
+        </div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="field">
+          <label>Data de ida <span class="req">*</span></label>
+          <input id="r_dataIda" type="date">
+          <span class="ferr" id="fe_r_dataIda">Campo obrigatório</span>
+        </div>
+        <div class="field">
+          <label>Data de volta</label>
+          <input id="r_dataVolta" type="date">
+        </div>
+      </div>
+
+      <div class="sec">2. Resumo da Agenda</div>
+      <div class="field">
+        <label>O que foi realizado e desdobramentos <span class="req">*</span></label>
+        <textarea id="r_resumo" placeholder="Descreva o que foi feito, com quem se reuniu e quais encaminhamentos..." style="min-height:90px"></textarea>
+        <span class="ferr" id="fe_r_resumo">Campo obrigatório</span>
+      </div>
+
+      <div class="sec">3. Despesas Realizadas</div>
+      <div class="warn-box">⚠️ Inclua somente despesas com comprovante. Sem comprovante = glosa automática.</div>
+      <div class="grid g2">
+        <div class="field">
+          <label>Deslocamento – passagens / km / pedágios (R$) <span class="req">*</span></label>
+          <input id="r_desl" type="number" min="0" step="0.01" value="0" oninput="calcRDV()">
+          <span class="ferr" id="fe_r_desl">Informe um valor</span>
+        </div>
+        <div class="field">
+          <label>Hospedagem (R$)</label>
+          <input id="r_hosp" type="number" min="0" step="0.01" value="0" oninput="calcRDV()">
+        </div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="field">
+          <label>Alimentação (R$)</label>
+          <input id="r_alim" type="number" min="0" step="0.01" value="0" oninput="calcRDV()">
+          <span class="hint">Detalhe o nº de refeições nas observações</span>
+        </div>
+        <div class="field">
+          <label>Outras despesas aprovadas (R$)</label>
+          <input id="r_outr" type="number" min="0" step="0.01" value="0" oninput="calcRDV()">
+          <span class="hint">Somente se previamente aprovadas</span>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:14px">
+        <div class="field">
+          <label>TOTAL SOLICITADO PARA REEMBOLSO (R$)</label>
+          <input id="r_total" type="number" readonly class="input-hl" value="0">
+          <span class="hint">Calculado automaticamente</span>
+        </div>
+      </div>
+
+      <div class="sec">4. Convidados Institucionais</div>
+      <div class="grid g2">
+        <div class="field">
+          <label>Houve convidados pagos pela associação?</label>
+          <select id="r_conv">
+            <option value="Não">Não</option><option value="Sim">Sim</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Número de pessoas (incluindo você)</label>
+          <input id="r_npess" type="number" min="0" value="0">
+          <span class="hint">Limite: R$ 150/pessoa · R$ 600 por encontro</span>
+        </div>
+      </div>
+
+      <div class="sec">5. Observações</div>
+      <div class="field">
+        <textarea id="r_obs" placeholder="Justificativas, itens acima do teto, informações relevantes para o Financeiro..."></textarea>
+      </div>
+
+      <div class="no-reimb">📋 <strong>NÃO são reembolsáveis:</strong> bebidas alcoólicas · cigarros · itens pessoais · consumos sem NF ou recibo · despesas sem vínculo com a agenda aprovada</div>
+
+      <div class="btn-row">
+        <button class="btn btn-cl" onclick="limpar('rdv')">🗑 Limpar</button>
+        <button class="btn btn-pr" onclick="window.print()">🖨 Imprimir</button>
+        <button class="btn btn-p" id="btnRDV" onclick="enviarRDV()">📤 Enviar RDV ao Financeiro</button>
+      </div>
+      <p style="text-align:center;font-size:11px;color:var(--gray-muted);margin-top:10px">O Financeiro conferirá em até 2 dias úteis e comunicará o valor aprovado</p>
+    </div>
+    <div class="ok-screen" id="ok-rdv">
+      <div class="ok-icon">✅</div>
+      <h2>RDV enviado com sucesso!</h2>
+      <div class="ok-id" id="ok-rdv-id">—</div>
+      <p>Registrado na planilha da Abiacom.<br>O Financeiro entrará em contato em até 2 dias úteis.</p>
+      <button class="btn btn-p" style="margin:0 auto;width:auto;padding:11px 32px" onclick="nova('rdv')">Novo RDV</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB 3 — LIMITES ══════════════ -->
+  <div class="tab-panel card" id="tab-lim">
+    <div class="fh">
+      <div class="fh-left">
+        <h2>Tabela de Limites — Política RDV v1.0</h2>
+        <p>Abiacom · Revisável anualmente pela Diretoria</p>
+      </div>
+      <div class="fh-badge">REFERÊNCIA</div>
+    </div>
+    <div class="fb">
+      <div class="sec">🏨 Hospedagem (por noite)</div>
+      <table class="ref-table">
+        <tr><th>Nível / Cargo</th><th>São Paulo</th><th>Demais localidades</th></tr>
+        <tr><td><strong>Presidente e Vice-Presidente</strong></td><td>R$ 550</td><td>R$ 450</td></tr>
+        <tr><td>Diretoria</td><td>R$ 450</td><td>R$ 350</td></tr>
+        <tr><td>Coordenadores</td><td>R$ 400</td><td>R$ 320</td></tr>
+        <tr><td>Voluntários, Parceiros e outros</td><td>R$ 350</td><td>R$ 280</td></tr>
+      </table>
+      <p class="hint" style="margin-top:6px">* Acima dos tetos em feiras ou agendas estratégicas = exceção formal com autorização da Presidência</p>
+
+      <div class="sec" style="margin-top:24px">🍽️ Alimentação (por refeição)</div>
+      <table class="ref-table">
+        <tr><th>Nível / Cargo</th><th>Teto por refeição</th></tr>
+        <tr><td><strong>Presidente e Vice-Presidente</strong></td><td>R$ 100</td></tr>
+        <tr><td>Diretoria</td><td>R$ 70</td></tr>
+        <tr><td>Coordenadores</td><td>R$ 60</td></tr>
+        <tr><td>Voluntários, Parceiros e outros</td><td>R$ 50</td></tr>
+        <tr><td>Reuniões institucionais (por pessoa)</td><td>R$ 150</td></tr>
+        <tr><td><strong>Limite por encontro institucional</strong></td><td><strong>R$ 600</strong></td></tr>
+      </table>
+
+      <div class="sec" style="margin-top:24px">🚗 Deslocamento</div>
+      <table class="ref-table">
+        <tr><th>Tipo</th><th>Regra</th></tr>
+        <tr><td>Carro próprio</td><td>R$ 1,20/km (trajeto oficial apurado em mapa)</td></tr>
+        <tr><td>Pedágios e estacionamento</td><td>Reembolso integral com comprovante</td></tr>
+        <tr><td>Ônibus</td><td>Integral até categoria executivo / semi-leito</td></tr>
+        <tr><td>Aplicativo / Táxi</td><td>Com comprovante e vínculo à agenda aprovada</td></tr>
+        <tr><td>Aéreo</td><td>Classe econômica — preferencialmente pela administração</td></tr>
+        <tr><td>Combustível</td><td>❌ Não reembolsado quando há pagamento por km</td></tr>
+      </table>
+
+      <div class="sec" style="margin-top:24px">✅ Alçadas de Aprovação</div>
+      <table class="ref-table">
+        <tr><th>Situação</th><th>Quem aprova</th><th>Motivo</th></tr>
+        <tr><td>Até R$ 400,00</td><td>Financeiro (Cris)</td><td>Agilidade operacional</td></tr>
+        <tr><td>Acima de R$ 400,00</td><td>Financeiro + Presidente</td><td>Controle proporcional</td></tr>
+        <tr><td>Despesa do Presidente</td><td>Financeiro + Vice-Presidente</td><td>Elimina autoaprovação</td></tr>
+        <tr><td>Despesa do Vice-Presidente</td><td>Financeiro + Presidente</td><td>Simetria de controle</td></tr>
+        <tr><td>Exceções aos tetos</td><td>Exclusivo: Presidente ou Vice</td><td>Restringe abusos</td></tr>
+      </table>
+
+      <div class="sec" style="margin-top:24px">⏱️ Prazos Operacionais</div>
+      <table class="ref-table">
+        <tr><th>Etapa</th><th>Prazo</th><th>Responsável</th></tr>
+        <tr><td>Cotação e registro</td><td>1 dia útil</td><td>Financeiro (Cris)</td></tr>
+        <tr><td>Aprovação</td><td>2 dias úteis</td><td>Financeiro / Presidente / Vice</td></tr>
+        <tr><td>Envio do RDV</td><td>5 dias úteis após agenda</td><td>Solicitante</td></tr>
+        <tr><td>Conferência e pagamento</td><td>2 dias úteis</td><td>Financeiro (Cris)</td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── CONFIGURAÇÃO ─────────────────────────────────────────────────────────────
+// Cole aqui a URL gerada pelo Apps Script após a publicação no Google Sheets:
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdljXg6bTDGEe-ITyuOI_Ph6KfScVLPiPSjTVZGK3LrAWf6TrZTDzapqEy3KI1dSbyXw/exec";
+// Exemplo: "https://script.google.com/macros/s/AKfycbxXXX.../exec"
+// ─────────────────────────────────────────────────────────────────────────────
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function v(id) { return document.getElementById(id); }
+function num(id) { return parseFloat(v(id).value) || 0; }
+
+function calcSol() {
+  var t = num('s_desl') + num('s_hosp') + num('s_alim') + num('s_outr');
+  v('s_total').value = t.toFixed(2);
+  atualizarAlcada();
+}
+
+function calcRDV() {
+  var t = num('r_desl') + num('r_hosp') + num('r_alim') + num('r_outr');
+  v('r_total').value = t.toFixed(2);
+}
+
+function atualizarAlcada() {
+  var box = v('alcadaBox'), vEl = v('alcadaV'), sEl = v('alcadaS');
+  var total = num('s_total'), cargo = v('s_cargo').value;
+  box.className = 'alcada-live';
+  if (!total && !cargo) {
+    box.classList.add('al-n0');
+    vEl.textContent = 'Preencha o total estimado para ver quem precisa aprovar';
+    sEl.textContent = ''; return;
+  }
+  if (cargo === 'Presidente') {
+    box.classList.add('al-n2');
+    vEl.textContent = '⚠️ Alçada: Financeiro (Cris) + Vice-Presidente';
+    sEl.textContent = 'Despesa do Presidente não pode ser autoaprovada';
+  } else if (cargo === 'Vice-Presidente') {
+    box.classList.add('al-n2');
+    vEl.textContent = '⚠️ Alçada: Financeiro (Cris) + Presidente';
+    sEl.textContent = 'Despesa do Vice-Presidente não pode ser autoaprovada';
+  } else if (total > 0 && total <= 400) {
+    box.classList.add('al-n1');
+    vEl.textContent = '✅ Alçada: Financeiro (Cris) — aprovação direta';
+    sEl.textContent = 'Total até R$ 400,00 · aprovação rápida';
+  } else if (total > 400) {
+    box.classList.add('al-n3');
+    vEl.textContent = '🔴 Alçada: Financeiro (Cris) + Presidente';
+    sEl.textContent = 'Total acima de R$ 400,00 · requer aprovação do Presidente';
+  } else {
+    box.classList.add('al-n0');
+    vEl.textContent = 'Preencha o total estimado para ver quem precisa aprovar';
+    sEl.textContent = '';
+  }
+}
+
+function toast(msg, tipo) {
+  var t = v('toast');
+  t.textContent = msg; t.className = 'toast ' + tipo + ' show';
+  setTimeout(() => t.className = 'toast', 4000);
+}
+
+function ok(campo) {
+  var el = v(campo), err = v('fe_' + campo), val = el.value.trim();
+  var bad = el.type === 'email' ? !val || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) : !val;
+  el.classList.toggle('error', bad);
+  if (err) err.classList.toggle('show', bad);
+  return !bad;
+}
+
+function validar(campos) { return campos.map(ok).every(Boolean); }
+
+function enviarSol() {
+  if (!validar(['s_nome','s_cargo','s_email','s_tipoAgenda','s_centroCusto','s_objetivo','s_destino','s_dataIda','s_transporte'])) {
+    toast('Preencha os campos obrigatórios', 't-err'); return;
+  }
+  if (SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbzdljXg6bTDGEe-ITyuOI_Ph6KfScVLPiPSjTVZGK3LrAWf6TrZTDzapqEy3KI1dSbyXw/exec') {
+    toast('⚙️ Configure a URL do Apps Script no arquivo HTML', 't-err'); return;
+  }
+  var btn = v('btnSol');
+  btn.disabled = true; btn.textContent = '⏳ Enviando...';
+  toast('Enviando solicitação...', 't-load');
+  var dados = {
+    tipo:'solicitacao', nome:v('s_nome').value, cargo:v('s_cargo').value,
+    email:v('s_email').value, tipoAgenda:v('s_tipoAgenda').value,
+    centroCusto:v('s_centroCusto').value, objetivo:v('s_objetivo').value,
+    destino:v('s_destino').value, dataIda:v('s_dataIda').value,
+    dataVolta:v('s_dataVolta').value, transporte:v('s_transporte').value,
+    hospedagem:v('s_hospedagem').value, diarias:v('s_diarias').value,
+    ajudaCusto:v('s_ajudaCusto').value,
+    estDeslocamento:v('s_desl').value, estHospedagem:v('s_hosp').value,
+    estAlimentacao:v('s_alim').value, estOutras:v('s_outr').value,
+    totalEstimado:v('s_total').value, alcada:v('alcadaV').textContent,
+    observacoes:v('s_obs').value
+  };
+  fetch(SCRIPT_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(dados) })
+    .then(() => {
+      v('body-sol').style.display = 'none';
+      v('ok-sol').classList.add('show');
+      var ts = new Date();
+      v('ok-sol-id').textContent = 'SOL-' + String(ts.getDate()).padStart(2,'0') + String(ts.getMonth()+1).padStart(2,'0') + '-' + String(ts.getHours()).padStart(2,'0') + String(ts.getMinutes()).padStart(2,'0');
+      toast('Solicitação enviada!', 't-ok');
+    })
+    .catch(() => { toast('Erro ao enviar. Verifique a URL do script.', 't-err'); btn.disabled=false; btn.textContent='📤 Enviar Solicitação'; });
+}
+
+function enviarRDV() {
+  if (!validar(['r_id','r_nome','r_dataIda','r_resumo'])) {
+    toast('Preencha os campos obrigatórios', 't-err'); return;
+  }
+  if (SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbzdljXg6bTDGEe-ITyuOI_Ph6KfScVLPiPSjTVZGK3LrAWf6TrZTDzapqEy3KI1dSbyXw/exec') {
+    toast('⚙️ Configure a URL do Apps Script no arquivo HTML', 't-err'); return;
+  }
+  var btn = v('btnRDV');
+  btn.disabled = true; btn.textContent = '⏳ Enviando...';
+  toast('Enviando RDV...', 't-load');
+  var dados = {
+    tipo:'rdv', idSolicitacao:v('r_id').value, nome:v('r_nome').value,
+    dataIda:v('r_dataIda').value, dataVolta:v('r_dataVolta').value,
+    resumo:v('r_resumo').value, deslocamento:v('r_desl').value,
+    hospedagem:v('r_hosp').value, alimentacao:v('r_alim').value,
+    outras:v('r_outr').value, total:v('r_total').value,
+    convidados:v('r_conv').value, nPessoas:v('r_npess').value,
+    observacoes:v('r_obs').value
+  };
+  fetch(SCRIPT_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(dados) })
+    .then(() => {
+      v('body-rdv').style.display = 'none';
+      v('ok-rdv').classList.add('show');
+      v('ok-rdv-id').textContent = dados.idSolicitacao;
+      toast('RDV enviado!', 't-ok');
+    })
+    .catch(() => { toast('Erro ao enviar. Verifique a URL do script.', 't-err'); btn.disabled=false; btn.textContent='📤 Enviar RDV ao Financeiro'; });
+}
+
+function limpar(tp) {
+  if (!confirm('Limpar todos os campos?')) return;
+  var pref = tp === 'sol' ? 's_' : 'r_';
+  document.querySelectorAll('[id^="' + pref + '"]').forEach(el => {
+    if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    else if (el.type === 'number') el.value = '0';
+    else el.value = '';
+    el.classList.remove('error');
+  });
+  document.querySelectorAll('.ferr').forEach(e => e.classList.remove('show'));
+  if (tp === 'sol') calcSol();
+  if (tp === 'rdv') calcRDV();
+}
+
+function nova(tp) {
+  v('body-' + tp).style.display = '';
+  v('ok-' + tp).classList.remove('show');
+  var btn = v('btn' + (tp === 'sol' ? 'Sol' : 'RDV'));
+  btn.disabled = false;
+  btn.textContent = tp === 'sol' ? '📤 Enviar Solicitação' : '📤 Enviar RDV ao Financeiro';
+  limpar(tp);
+}
+</script>
+</body>
+</html>
