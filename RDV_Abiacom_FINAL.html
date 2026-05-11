@@ -533,7 +533,7 @@ body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--gray-bg); c
 <script>
 // ─── CONFIGURAÇÃO ─────────────────────────────────────────────────────────────
 // Cole aqui a URL gerada pelo Apps Script após a publicação no Google Sheets:
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdljXg6bTDGEe-ITyuOI_Ph6KfScVLPiPSjTVZGK3LrAWf6TrZTDzapqEy3KI1dSbyXw/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzkuNNZNLAqnuBspZzE29xzLlyTUG9UNlzyAUBwiEJjH6nVEoGL5o1-phILwnZneTDnbg/exec";
 // Exemplo: "https://script.google.com/macros/s/AKfycbxXXX.../exec"
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -610,7 +610,7 @@ function enviarSol() {
   if (!validar(['s_nome','s_cargo','s_email','s_tipoAgenda','s_centroCusto','s_objetivo','s_destino','s_dataIda','s_transporte'])) {
     toast('Preencha os campos obrigatórios', 't-err'); return;
   }
-  if (SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbzdljXg6bTDGEe-ITyuOI_Ph6KfScVLPiPSjTVZGK3LrAWf6TrZTDzapqEy3KI1dSbyXw/exec') {
+  if (SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbzkuNNZNLAqnuBspZzE29xzLlyTUG9UNlzyAUBwiEJjH6nVEoGL5o1-phILwnZneTDnbg/exec') {
     toast('⚙️ Configure a URL do Apps Script no arquivo HTML', 't-err'); return;
   }
   var btn = v('btnSol');
@@ -644,7 +644,7 @@ function enviarRDV() {
   if (!validar(['r_id','r_nome','r_dataIda','r_resumo'])) {
     toast('Preencha os campos obrigatórios', 't-err'); return;
   }
-  if (SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbzdljXg6bTDGEe-ITyuOI_Ph6KfScVLPiPSjTVZGK3LrAWf6TrZTDzapqEy3KI1dSbyXw/exec') {
+  if (SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbzkuNNZNLAqnuBspZzE29xzLlyTUG9UNlzyAUBwiEJjH6nVEoGL5o1-phILwnZneTDnbg/exec') {
     toast('⚙️ Configure a URL do Apps Script no arquivo HTML', 't-err'); return;
   }
   var btn = v('btnRDV');
